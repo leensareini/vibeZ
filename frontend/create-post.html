@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Post · VibeZ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --nav-bg: #ffffff;
+      --input-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --text: #f5f5f5;
+      --text-secondary: #9ca3af;
+      --border: #2a2a2a;
+      --nav-bg: #111111;
+      --input-bg: #222222;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    nav {
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .back-btn:hover { background: var(--input-bg); color: #ff6b6b; }
+    .back-btn i { font-size: 22px; line-height: 1; }
+
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-toggle-btn svg { width: 18px; height: 18px; display: block; }
+
+    .container {
+      max-width: 600px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      padding: 28px;
+      animation: fadeSlideUp 0.4s ease both;
+      transition: background 0.25s ease;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+
+    /* ── Dropzone ───────────────────────────────────────────────────────────── */
+    .dropzone {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 28px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #fff1ee, #fff4ec);
+      color: var(--text-secondary);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
+      overflow: hidden;
+    }
+
+    .dropzone:hover { border-color: #ff8a65; }
+    .dropzone.drag-over {
+      border-color: #ff6b6b;
+      background: linear-gradient(135deg, #ffe1da, #ffe9d6);
+      transform: scale(1.01);
+    }
+    .dropzone.has-image {
+      padding: 0;
+      border-style: solid;
+      border-color: var(--border);
+      background: #000;
+    }
+
+    .dropzone input[type="file"] { display: none; }
+
+    .dropzone-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff6b6b;
+      box-shadow: 0 2px 10px rgba(255,107,107,.15);
+    }
+    .dropzone-icon svg { width: 26px; height: 26px; }
+
+    .dropzone-title { font-size: 0.98rem; font-weight: 700; color: var(--text-secondary); }
+    .dropzone-hint { font-size: 0.82rem; color: var(--text-secondary); }
+
+    .dropzone-browse {
+      margin-top: 4px;
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ff6b6b;
+      background: var(--card);
+      border: 1.5px solid #ffe1da;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .dropzone-browse:hover { background: #fff1ee; border-color: #ffab91; }
+
+    .image-preview-wrap {
+      display: none;
+      position: relative;
+      width: 100%;
+    }
+    .dropzone.has-image .image-preview-wrap { display: block; }
+    .dropzone.has-image .dropzone-empty { display: none; }
+
+    .image-preview {
+      display: block;
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .image-remove {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(17,24,39,0.55);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .image-remove:hover { background: rgba(17,24,39,0.78); }
+    .image-remove svg { width: 16px; height: 16px; }
+
+    .file-name {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    /* ── Caption ────────────────────────────────────────────────────────────── */
+    .field { margin-top: 22px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      line-height: 1.6;
+      resize: vertical;
+      min-height: 120px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    textarea:focus {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255,107,107,.12);
+      background: var(--card);
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      transition: color 0.2s;
+    }
+
+    .char-counter.over { color: #dc2626; }
+    .char-counter.near { color: #f59e0b; }
+
+    /* ── Actions ────────────────────────────────────────────────────────────── */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    .cancel-btn {
+      flex: 1;
+      padding: 13px;
+      background: var(--card);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+    .cancel-btn:hover { background: var(--input-bg); }
+
+    .submit-btn {
+      flex: 2;
+      padding: 13px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      background-size: 200% auto;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-position 0.4s ease, opacity 0.2s ease, transform 0.12s ease;
+    }
+
+    .submit-btn:hover { background-position: right center; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .message {
+      display: none;
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      animation: fadeSlideUp 0.25s ease both;
+    }
+
+    .message.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+    }
+
+    .message.success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #16a34a;
+    }
+
+    .message.visible { display: block; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">VibeZ</span>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode"></button>
+    <a class="back-btn" href="feed.html" title="Back to feed">
+      <i class="ti ti-arrow-left"></i>
+    </a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="card">
+    <div class="card-title">Create a Post</div>
+
+    <form id="post-form">
+      <label>Photo (optional)</label>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="image-input" accept="image/*" />
+
+        <div class="dropzone-empty">
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          </div>
+          <div class="dropzone-title">Drag and drop a photo here</div>
+          <div class="dropzone-hint">PNG, JPG up to a few MB</div>
+          <span class="dropzone-browse">Select from device</span>
+        </div>
+
+        <div class="image-preview-wrap">
+          <img class="image-preview" id="image-preview" alt="Preview" />
+          <button type="button" class="image-remove" id="image-remove" title="Remove image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="file-name" id="file-name"></div>
+
+      <div class="field">
+        <label for="content">Caption</label>
+        <textarea id="content" maxlength="500" placeholder="Write a caption…"></textarea>
+        <div class="char-counter" id="char-counter">0 / 500</div>
+      </div>
+
+      <div class="actions">
+        <a class="cancel-btn" href="feed.html">Cancel</a>
+        <button class="submit-btn" type="submit" id="submit-btn">Share</button>
+      </div>
+    </form>
+
+    <div class="message error" id="error-msg"></div>
+    <div class="message success" id="success-msg"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { requireAuth, getToken } from './auth.js';
+  import { initTheme, wireThemeToggle } from './theme.js';
+  import { init as initTransitions } from './transitions.js';
+
+  initTransitions();
+  initTheme();
+  wireThemeToggle(document.getElementById('theme-toggle-btn'));
+
+  const API_BASE = 'http://127.0.0.1:8000';
+
+  async function init() {
+    await requireAuth();
+
+    // ── Character counter ──────────────────────────────────────────────────────
+    const textarea = document.getElementById('content');
+    const counter  = document.getElementById('char-counter');
+
+    textarea.addEventListener('input', () => {
+      const len = textarea.value.length;
+      counter.textContent = `${len} / 500`;
+      counter.classList.toggle('near', len >= 400 && len < 500);
+      counter.classList.toggle('over', len >= 500);
+    });
+
+    // ── Image selection / preview / drag & drop ────────────────────────────────
+    const dropzone     = document.getElementById('dropzone');
+    const imageInput   = document.getElementById('image-input');
+    const imagePreview = document.getElementById('image-preview');
+    const imageRemove  = document.getElementById('image-remove');
+    const fileName     = document.getElementById('file-name');
+
+    function setPreviewFromFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      fileName.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        imagePreview.src = e.target.result;
+        dropzone.classList.add('has-image');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPreview() {
+      imageInput.value = '';
+      imagePreview.src = '';
+      fileName.textContent = '';
+      dropzone.classList.remove('has-image');
+    }
+
+    dropzone.addEventListener('click', (e) => {
+      if (e.target === imageRemove || imageRemove.contains(e.target)) return;
+      if (!dropzone.classList.contains('has-image')) imageInput.click();
+    });
+
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      if (file) setPreviewFromFile(file);
+    });
+
+    imageRemove.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearPreview();
+    });
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add('drag-over');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('drag-over');
+      });
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      try {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        imageInput.files = dt.files;
+      } catch (_) { /* DataTransfer not supported — preview still works */ }
+      setPreviewFromFile(file);
+    });
+
+    // ── Submit ─────────────────────────────────────────────────────────────────
+    document.getElementById('post-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      clearMessages();
+
+      const btn     = document.getElementById('submit-btn');
+      const content = textarea.value.trim() || '';
+      const file    = imageInput.files[0];
+
+      if (!content && !file) {
+        showMessage('error', 'Please add a photo or write something');
+        return;
+      }
+
+      btn.disabled    = true;
+      btn.textContent = 'Posting…';
+
+      try {
+        const token = await getToken();
+        console.log('Token retrieved:', token ? `${token.slice(0, 20)}…` : 'null');
+
+        const formData = new FormData();
+        formData.append('content', content);
+        if (file) formData.append('image', file);
+
+        // Do NOT set Content-Type — the browser sets it with the correct
+        // multipart boundary when the body is FormData
+        const res = await fetch(`${API_BASE}/api/posts/`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        });
+
+        console.log('Response status:', res.status);
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          const detail = data.content?.[0] ?? data.detail ?? 'Failed to create post.';
+          showMessage('error', detail);
+          return;
+        }
+
+        showMessage('success', 'Post created! Redirecting…');
+        setTimeout(() => { window.location.href = 'feed.html'; }, 2000);
+      } catch (err) {
+        console.error('Post submission error:', err);
+        showMessage('error', 'Network error. Please try again.');
+      } finally {
+        btn.disabled    = false;
+        btn.textContent = 'Share';
+      }
+    });
+  }
+
+  function showMessage(type, text) {
+    const el = document.getElementById(`${type}-msg`);
+    el.textContent = text;
+    el.classList.add('visible');
+  }
+
+  function clearMessages() {
+    ['error-msg', 'success-msg'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = '';
+      el.classList.remove('visible');
+    });
+  }
+
+  init();
+</script>
+
+</body>
+</html>

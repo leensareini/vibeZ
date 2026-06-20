@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Profile · VibeZ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --nav-bg: #ffffff;
+      --input-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --text: #f5f5f5;
+      --text-secondary: #9ca3af;
+      --border: #2a2a2a;
+      --nav-bg: #111111;
+      --input-bg: #222222;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    nav {
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .back-btn:hover { background: var(--input-bg); color: #ff6b6b; }
+    .back-btn i { font-size: 22px; line-height: 1; }
+
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-toggle-btn svg { width: 18px; height: 18px; display: block; }
+
+    .container {
+      max-width: 560px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .state-box {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: #ff6b6b;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      padding: 32px;
+      animation: fadeSlideUp 0.4s ease both;
+      transition: background 0.25s ease;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 26px;
+      color: var(--text);
+    }
+
+    /* ── Avatar uploader ────────────────────────────────────────────────────── */
+    .avatar-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .avatar-upload {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      cursor: pointer;
+      padding: 4px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24, #feca57);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .avatar-upload:hover { transform: scale(1.03); }
+
+    .avatar-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--card);
+      border: 3px solid var(--card);
+      color: #ff6b6b;
+      font-weight: 800;
+      font-size: 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.45);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .avatar-upload:hover .avatar-overlay { opacity: 1; }
+    .avatar-overlay svg { width: 18px; height: 18px; }
+
+    .avatar-upload input[type="file"] { display: none; }
+
+    .avatar-hint { font-size: 0.8rem; color: var(--text-secondary); }
+
+    /* ── Fields ─────────────────────────────────────────────────────────────── */
+    .field { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255,107,107,.12);
+      background: var(--card);
+    }
+
+    input[readonly] {
+      background: var(--input-bg);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+    input[readonly]:focus {
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.6;
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      transition: color 0.2s;
+    }
+    .char-counter.near { color: #f59e0b; }
+    .char-counter.over { color: #dc2626; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 5px;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      background-size: 200% auto;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background-position 0.4s ease, opacity 0.2s ease, transform 0.12s ease;
+    }
+    .save-btn:hover { background-position: right center; }
+    .save-btn:active { transform: scale(0.99); }
+    .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .message {
+      display: none;
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      animation: fadeSlideUp 0.25s ease both;
+    }
+    .message.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+    }
+    .message.success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #16a34a;
+    }
+    .message.visible { display: block; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">VibeZ</span>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode"></button>
+    <a class="back-btn" href="profile.html" title="Back to profile">
+      <i class="ti ti-arrow-left"></i>
+    </a>
+  </div>
+</nav>
+
+<div class="container">
+  <div id="root">
+    <div class="state-box">
+      <div class="spinner"></div>
+      Loading profile…
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { requireAuth, getToken } from './auth.js';
+  import { initTheme, wireThemeToggle } from './theme.js';
+
+  initTheme();
+  wireThemeToggle(document.getElementById('theme-toggle-btn'));
+
+  const API_BASE = 'http://127.0.0.1:8000';
+  let selectedAvatarFile = null;
+
+  async function init() {
+    await requireAuth();
+
+    const root = document.getElementById('root');
+
+    try {
+      const res = await fetch(`${API_BASE}/api/users/me/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+
+      if (!res.ok) {
+        root.innerHTML = '<div class="state-box">Failed to load profile. Please refresh.</div>';
+        return;
+      }
+
+      const profile = await res.json();
+      renderForm(root, profile);
+    } catch (err) {
+      root.innerHTML = '<div class="state-box">Failed to load profile. Please refresh.</div>';
+    }
+  }
+
+  function renderForm(root, profile) {
+    const initial = (profile.username ?? '?')[0].toUpperCase();
+    const avatarInner = profile.avatar_url
+      ? `<img src="${escHtml(profile.avatar_url)}" alt="Avatar" />`
+      : escHtml(initial);
+
+    root.innerHTML = `
+      <div class="card">
+        <div class="card-title">Edit Profile</div>
+
+        <form id="edit-form">
+          <div class="avatar-section">
+            <label class="avatar-upload" for="avatar-input">
+              <div class="avatar-circle" id="avatar-circle">${avatarInner}</div>
+              <div class="avatar-overlay">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                Change
+              </div>
+              <input type="file" id="avatar-input" accept="image/*" />
+            </label>
+            <div class="avatar-hint">Click the avatar to upload a new photo</div>
+          </div>
+
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" type="text" value="${escHtml(profile.username ?? '')}" readonly />
+          </div>
+
+          <div class="field">
+            <label for="bio">Bio</label>
+            <textarea id="bio" maxlength="300" placeholder="Tell people about yourself…">${escHtml(profile.bio ?? '')}</textarea>
+            <div class="char-counter" id="bio-counter">${(profile.bio ?? '').length} / 300</div>
+          </div>
+
+          <div class="field">
+            <label for="website">Website</label>
+            <input id="website" type="url" placeholder="https://example.com" value="${escHtml(profile.website ?? '')}" />
+            <div class="hint">Include the full URL, e.g. https://yoursite.com</div>
+          </div>
+
+          <button class="save-btn" type="submit" id="save-btn">Save Changes</button>
+        </form>
+
+        <div class="message error" id="error-msg"></div>
+        <div class="message success" id="success-msg"></div>
+      </div>
+    `;
+
+    wireForm();
+  }
+
+  function wireForm() {
+    const avatarInput  = document.getElementById('avatar-input');
+    const avatarCircle = document.getElementById('avatar-circle');
+    const bio          = document.getElementById('bio');
+    const bioCounter   = document.getElementById('bio-counter');
+    const website      = document.getElementById('website');
+    const form         = document.getElementById('edit-form');
+    const saveBtn      = document.getElementById('save-btn');
+
+    bio.addEventListener('input', () => {
+      const len = bio.value.length;
+      bioCounter.textContent = `${len} / 300`;
+      bioCounter.classList.toggle('near', len >= 260 && len < 300);
+      bioCounter.classList.toggle('over', len >= 300);
+    });
+
+    avatarInput.addEventListener('change', () => {
+      const file = avatarInput.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      selectedAvatarFile = file;
+      const reader = new FileReader();
+      reader.onload = e => {
+        avatarCircle.innerHTML = `<img src="${e.target.result}" alt="Avatar preview" />`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearMessages();
+
+      saveBtn.disabled    = true;
+      saveBtn.textContent = 'Saving…';
+
+      try {
+        const formData = new FormData();
+        formData.append('bio', bio.value.trim());
+        formData.append('website', website.value.trim());
+        if (selectedAvatarFile) formData.append('avatar', selectedAvatarFile);
+
+        const res = await fetch(`${API_BASE}/api/users/me/`, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${await getToken()}` },
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          const detail = data.bio?.[0] ?? data.website?.[0] ?? data.detail ?? data.error ?? 'Failed to save changes.';
+          showMessage('error', detail);
+          return;
+        }
+
+        selectedAvatarFile = null;
+        showMessage('success', 'Profile updated successfully.');
+      } catch (err) {
+        showMessage('error', 'Network error. Please try again.');
+      } finally {
+        saveBtn.disabled    = false;
+        saveBtn.textContent = 'Save Changes';
+      }
+    });
+  }
+
+  function showMessage(type, text) {
+    const el = document.getElementById(`${type}-msg`);
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('visible');
+  }
+
+  function clearMessages() {
+    ['error-msg', 'success-msg'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = '';
+      el.classList.remove('visible');
+    });
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  init();
+</script>
+
+</body>
+</html>

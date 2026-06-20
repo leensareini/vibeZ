@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile · VibeZ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --nav-bg: #ffffff;
+      --input-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --text: #f5f5f5;
+      --text-secondary: #9ca3af;
+      --border: #2a2a2a;
+      --nav-bg: #111111;
+      --input-bg: #222222;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    nav {
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav-logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .back-btn:hover { background: var(--input-bg); color: #ff6b6b; }
+    .back-btn i { font-size: 22px; line-height: 1; }
+
+    .theme-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-toggle-btn svg { width: 18px; height: 18px; display: block; }
+
+    .container {
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .state-box {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: #ff6b6b;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Profile header ─────────────────────────────────────────────────────── */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      padding: 28px 12px 36px;
+      animation: fadeSlideUp 0.4s ease both;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      padding: 4px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24, #feca57);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-add-story-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid var(--card);
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      z-index: 2;
+    }
+    .avatar-add-story-btn:hover { transform: scale(1.07); }
+    .avatar-add-story-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    .avatar-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--card);
+      border: 3px solid var(--card);
+      color: #ff6b6b;
+      font-weight: 800;
+      font-size: 2.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-info { flex: 1; min-width: 0; }
+
+    .profile-top-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .profile-username {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .action-btn {
+      padding: 8px 20px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, opacity 0.2s, color 0.2s, border-color 0.2s, transform 0.12s;
+    }
+    .action-btn:active { transform: scale(0.98); }
+    .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .action-btn.edit,
+    .action-btn.unfollow,
+    .action-btn.message {
+      background: var(--card);
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border);
+    }
+    .action-btn.edit:hover,
+    .action-btn.unfollow:hover,
+    .action-btn.message:hover { background: var(--input-bg); }
+
+    .action-btn.follow {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      background-size: 200% auto;
+      color: #fff;
+    }
+    .action-btn.follow:hover { background-position: right center; }
+
+    .profile-stats {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .stat-value { font-weight: 700; color: var(--text); }
+    .stat-label { color: var(--text-secondary); }
+
+    .stat-clickable {
+      background: none;
+      border: none;
+      font: inherit;
+      padding: 0;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .stat-clickable:hover { opacity: 0.7; }
+
+    /* ── Followers / Following modal ────────────────────────────────────────── */
+    .follow-modal-card {
+      background: var(--card);
+      border-radius: 14px;
+      max-width: 400px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: fadeSlideUp 0.22s ease both;
+      position: relative;
+    }
+
+    .follow-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--card);
+    }
+
+    .follow-modal-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+
+    .follow-modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .follow-modal-close:hover { background: var(--input-bg); color: var(--text); }
+    .follow-modal-close svg { width: 18px; height: 18px; }
+
+    .follow-list { padding: 8px 0; }
+
+    .follow-list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      text-decoration: none;
+      color: var(--text);
+      transition: background 0.15s ease;
+    }
+    .follow-list-item:hover { background: var(--input-bg); }
+
+    .follow-list-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .follow-list-username { font-size: 0.92rem; font-weight: 700; }
+
+    .follow-list-state {
+      padding: 28px 20px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .profile-bio {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      max-width: 480px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ── Tab bar ────────────────────────────────────────────────────────────── */
+    .tab-bar {
+      display: flex;
+      border-top: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 14px 0;
+      background: none;
+      border: none;
+      border-top: 2px solid transparent;
+      margin-top: -1px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .tab-btn svg { width: 16px; height: 16px; }
+    .tab-btn i { font-size: 16px; line-height: 1; }
+    .tab-btn.active { color: #ff6b6b; border-top-color: #ff6b6b; }
+    .tab-btn:hover:not(.active) { color: var(--text-secondary); }
+
+    /* ── Posts grid ─────────────────────────────────────────────────────────── */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .grid-item {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--input-bg);
+      border: none;
+      padding: 0;
+      display: block;
+    }
+
+    .grid-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+    .grid-item:hover img { transform: scale(1.04); }
+
+    .grid-item-text {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #374151;
+      text-align: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fff1ee, #fff4ec);
+      word-break: break-word;
+    }
+
+    .grid-item-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.35);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .grid-item:hover .grid-item-overlay { opacity: 1; }
+    .grid-item-overlay span { display: flex; align-items: center; gap: 6px; }
+    .grid-item-overlay svg { width: 18px; height: 18px; }
+
+    /* ── Modal / overlay ────────────────────────────────────────────────────── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      animation: fadeIn 0.18s ease both;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: fadeSlideUp 0.22s ease both;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 24px;
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.28); }
+    .modal-close svg { width: 18px; height: 18px; }
+
+    .modal-image {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      display: block;
+      background: var(--input-bg);
+    }
+
+    .modal-body { padding: 20px; }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-author { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+    .modal-date { font-size: 0.78rem; color: var(--text-secondary); margin-top: 1px; }
+
+    .modal-content {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ── FAB (floating action button) ── */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-size: 28px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255,107,107,0.4);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+    }
+    .fab:hover { box-shadow: 0 6px 22px rgba(255,107,107,0.5); }
+    .fab.open { transform: rotate(45deg); }
+
+    .fab-menu {
+      position: fixed;
+      bottom: 96px;
+      right: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 499;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .fab-menu.open {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    .fab-option {
+      padding: 10px 20px;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      opacity: 0;
+      animation: none;
+      transition: background 0.12s, transform 0.12s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .fab-option:hover { background: var(--input-bg); transform: scale(1.03); }
+    .fab-menu.open .fab-option:nth-child(1) { animation: slideUp 0.2s ease both; animation-delay: 0.05s; }
+    .fab-menu.open .fab-option:nth-child(2) { animation: slideUp 0.2s ease both; animation-delay: 0.1s;  }
+    .fab-menu.open .fab-option:nth-child(3) { animation: slideUp 0.2s ease both; animation-delay: 0.15s; }
+
+    .story-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--card);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+      z-index: 500;
+      animation: fadeIn 0.2s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 560px) {
+      .profile-header { gap: 20px; }
+      .avatar-ring { width: 84px; height: 84px; }
+      .avatar-circle { font-size: 1.7rem; }
+      .profile-username { font-size: 1.1rem; }
+      .profile-stats { gap: 20px; }
+    }
+
+    /* ── Bottom navigation ──────────────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bn-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 9px 4px 8px;
+      border: none;
+      background: none;
+      font: inherit;
+      text-decoration: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .bn-item svg { width: 24px; height: 24px; display: block; }
+    .bn-label { font-size: 11px; font-weight: 600; }
+    .bn-item.active { color: #ff6b6b; }
+    .bn-item.active svg { stroke-width: 2.3; }
+    .bn-icon-wrap { position: relative; display: inline-flex; }
+    .bn-dot {
+      display: none;
+      position: absolute;
+      top: -1px;
+      right: -3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #e11d48;
+      border: 2px solid var(--nav-bg);
+    }
+    .bn-dot.show { display: block; }
+
+    @media (max-width: 768px) {
+      body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+    }
+    @media (min-width: 769px) {
+      .bottom-nav { display: none; }
+    }
+
+    /* ── Bottom-nav search overlay ──────────────────────────────────────────── */
+    .search-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 15, 0.5);
+      z-index: 200;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+    }
+    .search-overlay.open { display: flex; }
+    .search-overlay-card {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 10vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      animation: bnFadeSlideDown 0.18s ease both;
+    }
+    @keyframes bnFadeSlideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .search-overlay-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-overlay-header input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-overlay-header input::placeholder { color: var(--text-secondary); }
+    .search-overlay-header input:focus {
+      background: var(--card);
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255,107,107,.1);
+    }
+    .search-overlay-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--input-bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .search-overlay-close:hover { background: var(--border); color: #ff6b6b; }
+    .search-overlay-close svg { width: 16px; height: 16px; display: block; }
+    .search-overlay-results { max-height: 50vh; overflow-y: auto; }
+
+    .bn-search-result-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .bn-search-result-item:hover { background: var(--input-bg); }
+    .bn-search-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bn-search-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">VibeZ</span>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode"></button>
+    <a class="back-btn" href="feed.html" title="Back to feed">
+      <i class="ti ti-arrow-left"></i>
+    </a>
+  </div>
+</nav>
+
+<div class="container">
+  <div id="profile-root">
+    <div class="state-box">
+      <div class="spinner"></div>
+      Loading profile…
+    </div>
+  </div>
+</div>
+
+<!-- Post modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-card" id="modal-card"></div>
+</div>
+
+<!-- Followers / Following modal -->
+<div class="modal-backdrop" id="follow-modal-backdrop">
+  <div class="follow-modal-card" id="follow-modal-card">
+    <div class="follow-modal-header">
+      <span class="follow-modal-title" id="follow-modal-title"></span>
+      <button type="button" class="follow-modal-close" id="follow-modal-close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="follow-list" id="follow-modal-list"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="feed.html" class="bn-item" title="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    <span class="bn-label">Home</span>
+  </a>
+  <button type="button" class="bn-item" id="bn-search-btn" title="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <span class="bn-label">Search</span>
+  </button>
+  <a href="create-post.html" class="bn-item" title="Create">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    <span class="bn-label">Create</span>
+  </a>
+  <a href="notifications.html" class="bn-item" title="Notifications">
+    <span class="bn-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="bn-dot" id="bn-notif-dot"></span>
+    </span>
+    <span class="bn-label">Alerts</span>
+  </a>
+  <a href="profile.html" class="bn-item active" title="Profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+    <span class="bn-label">Profile</span>
+  </a>
+</nav>
+
+<div class="search-overlay" id="bn-search-overlay">
+  <div class="search-overlay-card">
+    <div class="search-overlay-header">
+      <input type="text" id="bn-search-input" placeholder="Search users…" autocomplete="off" />
+      <button type="button" class="search-overlay-close" id="bn-search-close" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="search-overlay-results" id="bn-search-results"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { requireAuth, getToken } from './auth.js';
+  import { initTheme, wireThemeToggle } from './theme.js';
+  import { wireBottomNav } from './bottomnav.js';
+  import { init as initTransitions } from './transitions.js';
+
+  initTransitions();
+  initTheme();
+  wireThemeToggle(document.getElementById('theme-toggle-btn'));
+
+  const API_BASE = 'http://127.0.0.1:8000';
+  let viewedUsername = null;
+  let currentUsername = null;
+  let userPosts = [];
+
+  const modalBackdrop = document.getElementById('modal-backdrop');
+  const modalCard     = document.getElementById('modal-card');
+
+  modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  function closeModal() {
+    modalBackdrop.classList.remove('open');
+    modalCard.innerHTML = '';
+  }
+
+  const followModalBackdrop = document.getElementById('follow-modal-backdrop');
+  const followModalTitle    = document.getElementById('follow-modal-title');
+  const followModalList     = document.getElementById('follow-modal-list');
+  const followModalClose    = document.getElementById('follow-modal-close');
+
+  followModalClose.addEventListener('click', closeFollowModal);
+  followModalBackdrop.addEventListener('click', (e) => {
+    if (e.target === followModalBackdrop) closeFollowModal();
+  });
+
+  function closeFollowModal() {
+    followModalBackdrop.classList.remove('open');
+    followModalList.innerHTML = '';
+  }
+
+  async function openFollowModal(kind) {
+    followModalTitle.textContent = kind === 'followers' ? 'Followers' : 'Following';
+    followModalList.innerHTML = '<div class="follow-list-state">Loading…</div>';
+    followModalBackdrop.classList.add('open');
+
+    try {
+      const res = await fetch(`${API_BASE}/api/users/${encodeURIComponent(viewedUsername)}/${kind}/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+      if (!res.ok) throw new Error('Failed to load list');
+      let users = await res.json();
+      if (!Array.isArray(users)) users = [];
+
+      if (!users.length) {
+        followModalList.innerHTML = `<div class="follow-list-state">No ${escHtml(kind)} yet.</div>`;
+        return;
+      }
+
+      followModalList.innerHTML = users.map(u => {
+        const initial = (u.username ?? '?')[0].toUpperCase();
+        const profileLink = `profile.html?username=${encodeURIComponent(u.username)}`;
+        return `
+          <a class="follow-list-item" href="${profileLink}">
+            <span class="follow-list-avatar">${escHtml(initial)}</span>
+            <span class="follow-list-username">${escHtml(u.username)}</span>
+          </a>
+        `;
+      }).join('');
+    } catch (_) {
+      followModalList.innerHTML = '<div class="follow-list-state">Failed to load. Please try again.</div>';
+    }
+  }
+
+  async function init() {
+    await requireAuth();
+    wireBottomNav({ getToken });
+
+    const root = document.getElementById('profile-root');
+    const params = new URLSearchParams(window.location.search);
+    viewedUsername = params.get('username');
+
+    try {
+      const meRes = await fetch(`${API_BASE}/api/users/me/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+      if (meRes.ok) currentUsername = (await meRes.json()).username;
+
+      if (!viewedUsername) viewedUsername = currentUsername;
+
+      if (!viewedUsername) {
+        root.innerHTML = '<div class="state-box">Could not determine which profile to show.</div>';
+        return;
+      }
+
+      const profileRes = await fetch(`${API_BASE}/api/users/${encodeURIComponent(viewedUsername)}/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+
+      if (profileRes.status === 404) {
+        root.innerHTML = '<div class="state-box">User not found.</div>';
+        return;
+      }
+      if (!profileRes.ok) {
+        root.innerHTML = '<div class="state-box">Failed to load profile. Please refresh.</div>';
+        return;
+      }
+
+      const profile = await profileRes.json();
+      await loadUserPosts(profile.username);
+      renderProfile(root, profile);
+    } catch (err) {
+      root.innerHTML = '<div class="state-box">Failed to load profile. Please refresh.</div>';
+    }
+  }
+
+  async function loadUserPosts(username) {
+    try {
+      const res = await fetch(`${API_BASE}/api/posts/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+      if (!res.ok) { userPosts = []; return; }
+      const posts = await res.json();
+      userPosts = Array.isArray(posts) ? posts.filter(p => p.author_username === username) : [];
+    } catch (_) {
+      userPosts = [];
+    }
+  }
+
+  function renderProfile(root, profile) {
+    const initial = (profile.username ?? '?')[0].toUpperCase();
+    const isOwnProfile = currentUsername && profile.username === currentUsername;
+
+    const actionBtnHTML = isOwnProfile
+      ? `<button class="action-btn edit" id="edit-profile-btn">Edit Profile</button>`
+      : `
+        <button class="action-btn follow" id="follow-btn">Follow</button>
+        <button class="action-btn message" id="message-btn">Message</button>
+      `;
+
+    const addStoryBtnHTML = isOwnProfile
+      ? `
+        <button type="button" class="avatar-add-story-btn" id="avatar-add-story-btn" title="Add to story">+</button>
+        <input type="file" id="avatar-story-file-input" accept="image/*" style="display:none" />
+      `
+      : '';
+
+    root.innerHTML = `
+      <div class="profile-header">
+        <div class="avatar-ring">
+          <div class="avatar-circle">${escHtml(initial)}</div>
+          ${addStoryBtnHTML}
+        </div>
+        <div class="profile-info">
+          <div class="profile-top-row">
+            <span class="profile-username">${escHtml(profile.username ?? 'Unknown')}</span>
+            ${actionBtnHTML}
+          </div>
+          <div class="profile-stats">
+            <span class="stat"><span class="stat-value" id="posts-count">${userPosts.length}</span><span class="stat-label">posts</span></span>
+            <button type="button" class="stat stat-clickable" id="followers-stat-btn"><span class="stat-value" id="followers-count">${profile.followers_count ?? 0}</span><span class="stat-label">followers</span></button>
+            <button type="button" class="stat stat-clickable" id="following-stat-btn"><span class="stat-value" id="following-count">${profile.following_count ?? 0}</span><span class="stat-label">following</span></button>
+          </div>
+          <div class="profile-bio">${escHtml(profile.bio || 'No bio yet.')}</div>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="posts">
+          <i class="ti ti-grid-dots"></i>
+          Posts
+        </button>
+        <button class="tab-btn" data-tab="videos">
+          <i class="ti ti-video"></i>
+          Videos
+        </button>
+        ${isOwnProfile ? `
+        <button class="tab-btn" data-tab="saved">
+          <i class="ti ti-bookmark"></i>
+          Saved
+        </button>` : ''}
+      </div>
+
+      <div id="tab-content"></div>
+    `;
+
+    const tabContent = document.getElementById('tab-content');
+
+    function showPostsTab() {
+      tabContent.innerHTML = renderPostsGrid();
+      wirePostsGrid();
+    }
+
+    async function showSavedTab() {
+      tabContent.innerHTML = '<div class="state-box">Loading saved posts…</div>';
+      try {
+        const res = await fetch(`${API_BASE}/api/posts/bookmarked/`, {
+          headers: { Authorization: `Bearer ${await getToken()}` },
+        });
+        const saved = res.ok ? await res.json() : [];
+        if (!saved.length) {
+          tabContent.innerHTML = '<div class="state-box">No saved posts yet.</div>';
+          return;
+        }
+        tabContent.innerHTML = `<div class="posts-grid">${saved.map(renderGridItem).join('')}</div>`;
+        document.querySelectorAll('.grid-item').forEach(item => {
+          item.addEventListener('click', () => {
+            const post = saved.find(p => String(p.id) === item.dataset.postId);
+            if (post) openModal(post);
+          });
+        });
+      } catch (_) {
+        tabContent.innerHTML = '<div class="state-box">Failed to load saved posts.</div>';
+      }
+    }
+
+    function showVideosTab() {
+      tabContent.innerHTML = `
+        <div class="state-box" style="padding:48px 16px;text-align:center">
+          <i class="ti ti-video" style="font-size:40px;color:var(--text-secondary);display:block;margin-bottom:12px"></i>
+          <div style="font-weight:600;color:var(--text);margin-bottom:4px">No videos yet</div>
+          <div style="font-size:13px;color:var(--text-secondary)">Videos will appear here</div>
+        </div>`;
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (btn.dataset.tab === 'posts')  showPostsTab();
+        else if (btn.dataset.tab === 'videos') showVideosTab();
+        else if (btn.dataset.tab === 'saved')  showSavedTab();
+      });
+    });
+
+    showPostsTab();
+
+    document.getElementById('followers-stat-btn').addEventListener('click', () => openFollowModal('followers'));
+    document.getElementById('following-stat-btn').addEventListener('click', () => openFollowModal('following'));
+
+    if (isOwnProfile) {
+      document.getElementById('edit-profile-btn').addEventListener('click', () => {
+        window.location.href = 'edit-profile.html';
+      });
+
+      const addStoryBtn = document.getElementById('avatar-add-story-btn');
+      const storyFileInput = document.getElementById('avatar-story-file-input');
+      if (addStoryBtn && storyFileInput) {
+        addStoryBtn.addEventListener('click', () => storyFileInput.click());
+        storyFileInput.addEventListener('change', async () => {
+          const file = storyFileInput.files[0];
+          if (!file) return;
+          addStoryBtn.disabled = true;
+          try {
+            const formData = new FormData();
+            formData.append('image', file);
+            const res = await fetch(`${API_BASE}/api/social/stories/`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${await getToken()}` },
+              body: formData,
+            });
+            if (res.ok) {
+              const toast = document.createElement('div');
+              toast.className = 'story-toast';
+              toast.textContent = 'Story uploaded!';
+              document.body.appendChild(toast);
+              setTimeout(() => toast.remove(), 2500);
+            }
+          } catch (_) {}
+          finally {
+            storyFileInput.value = '';
+            addStoryBtn.disabled = false;
+          }
+        });
+      }
+
+      // ── FAB ─────────────────────────────────────────────────────────────
+      const fabBtn    = document.getElementById('fab-btn');
+      const fabMenu   = document.getElementById('fab-menu');
+      const fabStory  = document.getElementById('fab-story-btn');
+      const fabFile   = document.getElementById('fab-story-file');
+
+      fabBtn.style.display = 'flex';
+
+      function toggleFab(open) {
+        fabBtn.classList.toggle('open', open);
+        fabMenu.classList.toggle('open', open);
+        fabMenu.setAttribute('aria-hidden', String(!open));
+      }
+
+      fabBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFab(!fabMenu.classList.contains('open'));
+      });
+
+      // Clicking outside closes the menu
+      document.addEventListener('click', (e) => {
+        if (!fabBtn.contains(e.target) && !fabMenu.contains(e.target)) {
+          toggleFab(false);
+        }
+      });
+
+      // Story option — trigger file picker
+      fabStory.addEventListener('click', () => {
+        toggleFab(false);
+        fabFile.click();
+      });
+
+      fabFile.addEventListener('change', async () => {
+        const file = fabFile.files[0];
+        if (!file) return;
+        fabBtn.disabled = true;
+        try {
+          const formData = new FormData();
+          formData.append('image', file);
+          const res = await fetch(`${API_BASE}/api/social/stories/`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${await getToken()}` },
+            body: formData,
+          });
+          if (res.ok) {
+            const toast = document.createElement('div');
+            toast.className = 'story-toast';
+            toast.textContent = '✓ Story uploaded!';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+          }
+        } catch (_) {}
+        finally {
+          fabFile.value = '';
+          fabBtn.disabled = false;
+        }
+      });
+
+      // Close menu when a link option is followed
+      fabMenu.querySelectorAll('a.fab-option').forEach(a => {
+        a.addEventListener('click', () => toggleFab(false));
+      });
+
+    } else {
+      const followBtn = document.getElementById('follow-btn');
+      followBtn.addEventListener('click', async () => {
+        followBtn.disabled = true;
+        try {
+          const res = await fetch(`${API_BASE}/api/social/follow/${encodeURIComponent(profile.username)}/`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${await getToken()}` },
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const isFollowing = data.status === 'following';
+            const isRequested = data.status === 'requested';
+            followBtn.textContent = isFollowing ? 'Unfollow' : (isRequested ? 'Requested' : 'Follow');
+            followBtn.classList.toggle('follow', !isFollowing && !isRequested);
+            followBtn.classList.toggle('unfollow', isFollowing || isRequested);
+            document.getElementById('followers-count').textContent = data.followers_count;
+            document.getElementById('following-count').textContent = data.following_count;
+          }
+        } catch (_) {}
+        finally { followBtn.disabled = false; }
+      });
+
+      const messageBtn = document.getElementById('message-btn');
+      messageBtn.addEventListener('click', async () => {
+        messageBtn.disabled = true;
+        try {
+          const res = await fetch(`${API_BASE}/api/social/conversations/`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${await getToken()}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username: profile.username }),
+          });
+          if (res.ok || res.status === 201) {
+            const data = await res.json();
+            window.location.href = `conversation.html?id=${data.id}`;
+          }
+        } catch (_) {}
+        finally { messageBtn.disabled = false; }
+      });
+    }
+  }
+
+  function renderPostsGrid() {
+    if (!userPosts.length) {
+      return '<div class="state-box">No posts yet.</div>';
+    }
+    return `<div class="posts-grid">${userPosts.map(renderGridItem).join('')}</div>`;
+  }
+
+  function renderGridItem(post) {
+    const inner = post.image_url
+      ? `<img src="${escHtml(post.image_url)}" alt="Post image" />`
+      : `<div class="grid-item-text">${escHtml(truncate(post.content, 110))}</div>`;
+
+    return `
+      <button type="button" class="grid-item" data-post-id="${post.id}">
+        ${inner}
+        <div class="grid-item-overlay">
+          <span>
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 21s-7.5-4.6-9.5-9.1C1.3 8.7 3 6 6 6c1.7 0 3.1.9 4 2.2C10.9 6.9 12.3 6 14 6c3 0 4.7 2.7 3.5 5.9C19.5 16.4 12 21 12 21Z"/></svg>
+            ${post.likes_count ?? 0}
+          </span>
+        </div>
+      </button>
+    `;
+  }
+
+  function wirePostsGrid() {
+    document.querySelectorAll('.grid-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const post = userPosts.find(p => String(p.id) === item.dataset.postId);
+        if (post) openModal(post);
+      });
+    });
+  }
+
+  function openModal(post) {
+    const initial = (post.author_username ?? '?')[0].toUpperCase();
+    const date = new Date(post.created_at).toLocaleDateString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric',
+    });
+    const imageHTML = post.image_url
+      ? `<img class="modal-image" src="${escHtml(post.image_url)}" alt="Post image" />`
+      : '';
+
+    modalCard.innerHTML = `
+      ${imageHTML}
+      <div class="modal-body">
+        <div class="modal-header">
+          <div class="avatar-placeholder" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${escHtml(initial)}</div>
+          <div>
+            <div class="modal-author">${escHtml(post.author_username ?? 'Unknown')}</div>
+            <div class="modal-date">${date}</div>
+          </div>
+        </div>
+        <div class="modal-content">${escHtml(post.content)}</div>
+      </div>
+    `;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'modal-close';
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    closeBtn.addEventListener('click', closeModal);
+    modalCard.style.position = 'relative';
+    modalCard.prepend(closeBtn);
+
+    modalBackdrop.classList.add('open');
+  }
+
+  function truncate(str, max) {
+    const s = String(str ?? '');
+    return s.length > max ? `${s.slice(0, max).trim()}…` : s;
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  init();
+</script>
+
+<!-- FAB for own profile — shown/hidden by JS -->
+<div class="fab-menu" id="fab-menu" aria-hidden="true">
+  <a href="create-post.html" class="fab-option">📷 Post</a>
+  <a href="create-post.html?type=video" class="fab-option">🎥 Video</a>
+  <button type="button" class="fab-option" id="fab-story-btn">🔵 Story</button>
+</div>
+<button type="button" class="fab" id="fab-btn" aria-label="Create content" style="display:none">+</button>
+<input type="file" id="fab-story-file" accept="image/*,video/*" style="display:none" />
+
+</body>
+</html>

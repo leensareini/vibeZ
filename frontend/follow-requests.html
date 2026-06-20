@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Follow Requests · VibeZ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --nav-bg: #ffffff;
+      --input-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --text: #f5f5f5;
+      --text-secondary: #9ca3af;
+      --border: #2a2a2a;
+      --nav-bg: #111111;
+      --input-bg: #222222;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────────────────── */
+    nav {
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .back-btn:hover { background: var(--input-bg); color: #ff6b6b; transform: translateX(-1px); }
+    .back-btn svg { width: 22px; height: 22px; display: block; }
+
+    .nav-logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-left: 4px; }
+
+    .theme-toggle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-left: auto;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .theme-toggle-btn:hover { background: var(--input-bg); color: #ff6b6b; }
+    .theme-toggle-btn svg { width: 20px; height: 20px; display: block; }
+
+    /* ── Layout ─────────────────────────────────────────────────────────────── */
+    .container { max-width: 600px; margin: 28px auto; padding: 0 16px; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .state-box { text-align: center; padding: 64px 24px; color: var(--text-secondary); font-size: 0.95rem; }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: #ff6b6b;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeOut {
+      from { opacity: 1; max-height: 80px; }
+      to   { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; }
+    }
+
+    /* ── Request rows ───────────────────────────────────────────────────────── */
+    .request-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s ease;
+      animation: fadeIn 0.2s ease both;
+      overflow: hidden;
+    }
+    .request-row:last-child { border-bottom: none; }
+    .request-row.removing {
+      animation: fadeOut 0.25s ease forwards;
+    }
+
+    .request-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .request-body { flex: 1; min-width: 0; }
+
+    .request-username {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .request-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .request-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .req-btn {
+      padding: 8px 18px;
+      border-radius: 18px;
+      border: none;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+    .req-btn:hover { transform: translateY(-1px); }
+    .req-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .accept-btn {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #fff;
+    }
+    .accept-btn:hover { opacity: 0.92; }
+
+    .reject-btn {
+      background: var(--card);
+      color: #dc2626;
+      border: 1.5px solid #fca5a5;
+    }
+    .reject-btn:hover { background: #fef2f2; }
+    [data-theme="dark"] .reject-btn:hover { background: rgba(220,38,38,0.15); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="profile.html" class="back-btn" title="Back to profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <span class="nav-logo">VibeZ</span>
+  <span class="nav-title">Follow Requests</span>
+  <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode"></button>
+</nav>
+
+<div class="container">
+  <div class="panel" id="panel">
+    <div class="state-box">
+      <div class="spinner"></div>
+      Loading requests…
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { requireAuth, getToken } from './auth.js';
+  import { initTheme, wireThemeToggle } from './theme.js';
+
+  initTheme();
+  wireThemeToggle(document.getElementById('theme-toggle-btn'));
+
+  const API_BASE = 'http://127.0.0.1:8000';
+
+  async function init() {
+    await requireAuth();
+    await loadRequests();
+  }
+
+  async function loadRequests() {
+    const panel = document.getElementById('panel');
+    try {
+      const res = await fetch(`${API_BASE}/api/social/follow-requests/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+
+      if (!res.ok) {
+        panel.innerHTML = '<div class="state-box">Failed to load follow requests.</div>';
+        return;
+      }
+
+      const requests = await res.json();
+
+      if (!Array.isArray(requests) || requests.length === 0) {
+        panel.innerHTML = '<div class="state-box">No pending requests</div>';
+        return;
+      }
+
+      panel.innerHTML = requests.map(renderRequest).join('');
+      panel.querySelectorAll('.request-row').forEach(wireRow);
+
+    } catch (_) {
+      panel.innerHTML = '<div class="state-box">Failed to load follow requests.</div>';
+    }
+  }
+
+  function renderRequest(r) {
+    const initial = (r.from_user ?? '?')[0].toUpperCase();
+    return `
+      <div class="request-row" data-id="${r.id}">
+        <span class="request-avatar">${escHtml(initial)}</span>
+        <div class="request-body">
+          <div class="request-username">${escHtml(r.from_user ?? 'Unknown')}</div>
+          <div class="request-sub">Requested to follow you</div>
+        </div>
+        <div class="request-actions">
+          <button type="button" class="req-btn accept-btn" data-action="accept">Accept</button>
+          <button type="button" class="req-btn reject-btn" data-action="reject">Reject</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function wireRow(row) {
+    const requestId = row.dataset.id;
+    row.querySelectorAll('.req-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const action = btn.dataset.action;
+        row.querySelectorAll('.req-btn').forEach(b => b.disabled = true);
+        try {
+          const res = await fetch(`${API_BASE}/api/social/follow-requests/${requestId}/`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${await getToken()}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ action }),
+          });
+          if (res.ok) {
+            removeRow(row);
+          } else {
+            row.querySelectorAll('.req-btn').forEach(b => b.disabled = false);
+          }
+        } catch (_) {
+          row.querySelectorAll('.req-btn').forEach(b => b.disabled = false);
+        }
+      });
+    });
+  }
+
+  function removeRow(row) {
+    row.classList.add('removing');
+    row.addEventListener('animationend', () => {
+      const panel = document.getElementById('panel');
+      row.remove();
+      if (!panel.querySelector('.request-row')) {
+        panel.innerHTML = '<div class="state-box">No pending requests</div>';
+      }
+    }, { once: true });
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  init();
+</script>
+
+</body>
+</html>

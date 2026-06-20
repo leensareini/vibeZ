@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications · VibeZ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --nav-bg: #ffffff;
+      --input-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --text: #f5f5f5;
+      --text-secondary: #9ca3af;
+      --border: #2a2a2a;
+      --nav-bg: #111111;
+      --input-bg: #222222;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────────────────── */
+    nav {
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .back-btn:hover {
+      background: var(--input-bg);
+      color: #ff6b6b;
+      transform: translateX(-1px);
+    }
+    .back-btn svg { width: 22px; height: 22px; display: block; }
+
+    .nav-logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .nav-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-left: 4px;
+    }
+
+    .theme-toggle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-left: auto;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .theme-toggle-btn:hover { background: var(--input-bg); color: #ff6b6b; }
+    .theme-toggle-btn svg { width: 20px; height: 20px; display: block; }
+
+    /* ── Layout ─────────────────────────────────────────────────────────────── */
+    .container {
+      max-width: 600px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .state-box {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: #ff6b6b;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ── Notification rows ──────────────────────────────────────────────────── */
+    .notif-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      cursor: default;
+      transition: background 0.15s ease;
+      animation: fadeIn 0.2s ease both;
+    }
+    .notif-row:last-child { border-bottom: none; }
+    .notif-row.unread { background: #fff1ee; }
+    [data-theme="dark"] .notif-row.unread { background: rgba(255,107,107,0.18); }
+    .notif-row.clickable { cursor: pointer; }
+    .notif-row.clickable:hover { background: var(--input-bg); }
+    .notif-row.unread.clickable:hover { background: #ffe1da; }
+    [data-theme="dark"] .notif-row.unread.clickable:hover { background: rgba(255,107,107,0.28); }
+
+    .notif-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .notif-body { flex: 1; min-width: 0; }
+
+    .notif-message {
+      font-size: 0.89rem;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .notif-message .notif-sender {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .notif-time {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .unread-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff6b6b;
+      flex-shrink: 0;
+    }
+
+    /* ── Bottom navigation ──────────────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      z-index: 60;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bn-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 9px 4px 8px;
+      border: none;
+      background: none;
+      font: inherit;
+      text-decoration: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .bn-item svg { width: 24px; height: 24px; display: block; }
+    .bn-label { font-size: 11px; font-weight: 600; }
+    .bn-item.active { color: #ff6b6b; }
+    .bn-item.active svg { stroke-width: 2.3; }
+    .bn-icon-wrap { position: relative; display: inline-flex; }
+    .bn-dot {
+      display: none;
+      position: absolute;
+      top: -1px;
+      right: -3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #e11d48;
+      border: 2px solid var(--nav-bg);
+    }
+    .bn-dot.show { display: block; }
+
+    @media (max-width: 768px) {
+      body { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+    }
+    @media (min-width: 769px) {
+      .bottom-nav { display: none; }
+    }
+
+    /* ── Bottom-nav search overlay ──────────────────────────────────────────── */
+    .search-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 15, 0.5);
+      z-index: 200;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+    }
+    .search-overlay.open { display: flex; }
+    .search-overlay-card {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 10vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      animation: bnFadeSlideDown 0.18s ease both;
+    }
+    @keyframes bnFadeSlideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .search-overlay-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-overlay-header input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-overlay-header input::placeholder { color: var(--text-secondary); }
+    .search-overlay-header input:focus {
+      background: var(--card);
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255,107,107,.1);
+    }
+    .search-overlay-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--input-bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .search-overlay-close:hover { background: var(--border); color: #ff6b6b; }
+    .search-overlay-close svg { width: 16px; height: 16px; display: block; }
+    .search-overlay-results { max-height: 50vh; overflow-y: auto; }
+
+    .bn-search-result-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+    .bn-search-result-item:hover { background: var(--input-bg); }
+    .bn-search-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bn-search-empty {
+      padding: 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="feed.html" class="back-btn" title="Back to feed">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <span class="nav-logo">VibeZ</span>
+  <span class="nav-title">Notifications</span>
+  <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode"></button>
+</nav>
+
+<div class="container">
+  <div class="panel" id="panel">
+    <div class="state-box">
+      <div class="spinner"></div>
+      Loading notifications…
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="feed.html" class="bn-item" title="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    <span class="bn-label">Home</span>
+  </a>
+  <button type="button" class="bn-item" id="bn-search-btn" title="Search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <span class="bn-label">Search</span>
+  </button>
+  <a href="create-post.html" class="bn-item" title="Create">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    <span class="bn-label">Create</span>
+  </a>
+  <a href="notifications.html" class="bn-item active" title="Notifications">
+    <span class="bn-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="bn-dot" id="bn-notif-dot"></span>
+    </span>
+    <span class="bn-label">Alerts</span>
+  </a>
+  <a href="profile.html" class="bn-item" title="Profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+    <span class="bn-label">Profile</span>
+  </a>
+</nav>
+
+<div class="search-overlay" id="bn-search-overlay">
+  <div class="search-overlay-card">
+    <div class="search-overlay-header">
+      <input type="text" id="bn-search-input" placeholder="Search users…" autocomplete="off" />
+      <button type="button" class="search-overlay-close" id="bn-search-close" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="search-overlay-results" id="bn-search-results"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { requireAuth, getToken } from './auth.js';
+  import { initTheme, wireThemeToggle } from './theme.js';
+  import { wireBottomNav } from './bottomnav.js';
+  import { init as initTransitions } from './transitions.js';
+
+  initTransitions();
+  initTheme();
+  wireThemeToggle(document.getElementById('theme-toggle-btn'));
+
+  const API_BASE = 'http://127.0.0.1:8000';
+
+  async function init() {
+    await requireAuth();
+    wireBottomNav({ getToken });
+    await loadNotifications();
+    markAllRead();
+  }
+
+  async function loadNotifications() {
+    const panel = document.getElementById('panel');
+    try {
+      const res = await fetch(`${API_BASE}/api/social/notifications/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+
+      if (!res.ok) {
+        panel.innerHTML = '<div class="state-box">Failed to load notifications.</div>';
+        return;
+      }
+
+      const notifications = await res.json();
+
+      if (!Array.isArray(notifications) || notifications.length === 0) {
+        panel.innerHTML = '<div class="state-box">No notifications yet</div>';
+        return;
+      }
+
+      panel.innerHTML = notifications.map(renderNotification).join('');
+
+      panel.querySelectorAll('.notif-row[data-post-id]').forEach(row => {
+        row.addEventListener('click', () => {
+          window.location.href = `post.html?id=${row.dataset.postId}`;
+        });
+      });
+
+    } catch (_) {
+      panel.innerHTML = '<div class="state-box">Failed to load notifications.</div>';
+    }
+  }
+
+  async function markAllRead() {
+    try {
+      await fetch(`${API_BASE}/api/social/notifications/`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+    } catch (_) {}
+  }
+
+  function renderNotification(n) {
+    const initial = (n.sender ?? '?')[0].toUpperCase();
+    const clickable = n.post_id !== null && n.post_id !== undefined;
+    const unreadCls = n.is_read ? '' : ' unread';
+    const clickableCls = clickable ? ' clickable' : '';
+    const dataAttr = clickable ? ` data-post-id="${n.post_id}"` : '';
+    const dot = n.is_read ? '' : '<span class="unread-dot"></span>';
+
+    return `
+      <div class="notif-row${unreadCls}${clickableCls}"${dataAttr}>
+        <span class="notif-avatar">${escHtml(initial)}</span>
+        <div class="notif-body">
+          <div class="notif-message">${escHtml(n.message ?? '')}</div>
+          <div class="notif-time">${timeAgo(n.created_at)}</div>
+        </div>
+        ${dot}
+      </div>
+    `;
+  }
+
+  function timeAgo(dateStr) {
+    const then = new Date(dateStr).getTime();
+    const now = Date.now();
+    const seconds = Math.max(0, Math.floor((now - then) / 1000));
+
+    if (seconds < 60) return 'just now';
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes === 1 ? '1 minute ago' : `${minutes} minutes ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return days === 1 ? '1 day ago' : `${days} days ago`;
+    const months = Math.floor(days / 30);
+    if (months < 12) return months === 1 ? '1 month ago' : `${months} months ago`;
+    const years = Math.floor(months / 12);
+    return years === 1 ? '1 year ago' : `${years} years ago`;
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  init();
+</script>
+
+</body>
+</html>

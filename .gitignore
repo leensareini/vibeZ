@@ -1,0 +1,8 @@
+venv/
+.env
+firebase-credentials.json
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+.claude/

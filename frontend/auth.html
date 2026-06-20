@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In · VibeZ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --nav-bg: #ffffff;
+      --input-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --text: #f5f5f5;
+      --text-secondary: #9ca3af;
+      --border: #2a2a2a;
+      --nav-bg: #111111;
+      --input-bg: #222222;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .theme-toggle-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 50;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+    .theme-toggle-btn:hover { transform: translateY(-1px); }
+    .theme-toggle-btn svg { width: 20px; height: 20px; display: block; }
+
+    /* ── Left brand panel ───────────────────────────────────────────────────── */
+    .brand-panel {
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 48px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-panel::before,
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+    .brand-panel::before {
+      width: 360px;
+      height: 360px;
+      top: -120px;
+      left: -120px;
+    }
+    .brand-panel::after {
+      width: 260px;
+      height: 260px;
+      bottom: -80px;
+      right: -60px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .brand-name {
+      position: relative;
+      font-size: 3.4rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      font-family: 'Poppins', sans-serif;
+      margin-bottom: 14px;
+      animation: fadeSlideUp 0.6s ease both;
+    }
+
+    .brand-tagline {
+      position: relative;
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.92);
+      max-width: 360px;
+      line-height: 1.5;
+      animation: fadeSlideUp 0.6s ease 0.1s both;
+    }
+
+    /* ── Right form panel ───────────────────────────────────────────────────── */
+    .form-side {
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card);
+      padding: 32px;
+      transition: background 0.25s ease;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      animation: fadeSlideUp 0.5s ease both;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-family: 'Poppins', sans-serif;
+      margin-bottom: 8px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .logo-text {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subheading {
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    /* Tab switcher */
+    .tabs {
+      display: flex;
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: #ff6b6b;
+      box-shadow: 0 2px 10px rgba(255,107,107,.18);
+    }
+
+    /* Forms */
+    .form-panel { display: none; }
+    .form-panel.active {
+      display: block;
+      animation: fadeSlideUp 0.35s ease both;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+    .input-icon svg { width: 18px; height: 18px; display: block; }
+
+    .input-wrap:focus-within .input-icon { color: #ff6b6b; }
+
+    input {
+      width: 100%;
+      padding: 11px 14px 11px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    input:focus {
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255,107,107,.12);
+      background: var(--card);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      background-size: 200% auto;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background-position 0.4s ease, opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .submit-btn:hover { background-position: right center; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .error-msg {
+      display: none;
+      margin-top: 16px;
+      padding: 11px 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      color: #dc2626;
+      font-size: 0.88rem;
+      animation: fadeSlideUp 0.25s ease both;
+    }
+
+    .error-msg.visible { display: block; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive: stack on mobile ────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .brand-panel {
+        min-height: 240px;
+        padding: 36px 24px;
+      }
+      .brand-name { font-size: 2.4rem; }
+      .brand-tagline { font-size: 1rem; }
+      .form-side { min-height: auto; padding: 32px 20px 56px; }
+    }
+  </style>
+</head>
+<body>
+
+<button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode"></button>
+
+<div class="brand-panel">
+  <div class="brand-name">VibeZ</div>
+  <div class="brand-tagline">Connect with people you love</div>
+</div>
+
+<div class="form-side">
+  <div class="card">
+    <div class="logo">
+      <span class="logo-mark">V</span>
+      <span class="logo-text">VibeZ</span>
+    </div>
+    <div class="subheading">Welcome back — sign in or create an account</div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="login">Sign In</button>
+      <button class="tab-btn" data-tab="register">Register</button>
+    </div>
+
+    <!-- Login -->
+    <div class="form-panel active" id="panel-login">
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" stroke="none"/><path d="M3 6.5l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+            </span>
+            <input id="login-email" type="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            </span>
+            <input id="login-password" type="password" placeholder="••••••••" required />
+          </div>
+        </div>
+        <button class="submit-btn" type="submit">Sign In</button>
+      </form>
+      <div class="error-msg" id="login-error"></div>
+    </div>
+
+    <!-- Register -->
+    <div class="form-panel" id="panel-register">
+      <form id="register-form">
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+            </span>
+            <input id="reg-username" type="text" placeholder="yourhandle" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" stroke="none"/><path d="M3 6.5l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+            </span>
+            <input id="reg-email" type="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            </span>
+            <input id="reg-password" type="password" placeholder="••••••••" minlength="6" required />
+          </div>
+        </div>
+        <button class="submit-btn" type="submit">Create Account</button>
+      </form>
+      <div class="error-msg" id="register-error"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js';
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+  } from 'https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js';
+  import { initTheme, wireThemeToggle } from './theme.js';
+
+  initTheme();
+  wireThemeToggle(document.getElementById('theme-toggle-btn'));
+
+  const firebaseConfig = {
+    apiKey:            'AIzaSyB3Bh0qCkZSD9IFBK2GsN-_jMNpEO4gdo0',
+    authDomain:        'social-platform-6b759.firebaseapp.com',
+    projectId:         'social-platform-6b759',
+    storageBucket:     'social-platform-6b759.firebasestorage.app',
+    messagingSenderId: '7362063813',
+    appId:             '1:7362063813:web:004d00f1f36b6d14bfafac',
+    measurementId:     'G-VYC8YMZ01X',
+  };
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const API_BASE = 'http://127.0.0.1:8000';
+
+  // ── Tab switching ────────────────────────────────────────────────────────────
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+      clearErrors();
+    });
+  });
+
+  function clearErrors() {
+    document.querySelectorAll('.error-msg').forEach(el => {
+      el.textContent = '';
+      el.classList.remove('visible');
+    });
+  }
+
+  function showError(elId, message) {
+    const el = document.getElementById(elId);
+    el.textContent = message;
+    el.classList.add('visible');
+  }
+
+  function setLoading(btn, loading) {
+    btn.disabled = loading;
+    btn.textContent = loading ? 'Please wait…' : btn.dataset.label;
+  }
+
+  // Store original button labels
+  document.querySelectorAll('.submit-btn').forEach(btn => {
+    btn.dataset.label = btn.textContent;
+  });
+
+  // ── Login ────────────────────────────────────────────────────────────────────
+  document.getElementById('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearErrors();
+    const btn      = e.target.querySelector('.submit-btn');
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    setLoading(btn, true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      window.location.href = 'feed.html';
+    } catch (err) {
+      showError('login-error', friendlyError(err.code));
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+
+  // ── Register ─────────────────────────────────────────────────────────────────
+  document.getElementById('register-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearErrors();
+    const btn      = e.target.querySelector('.submit-btn');
+    const username = document.getElementById('reg-username').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+
+    setLoading(btn, true);
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      const token = await credential.user.getIdToken();
+
+      // Best-effort: save username to backend; ignore failures
+      await fetch(`${API_BASE}/api/users/me/`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ username }),
+      }).catch(() => {});
+
+      window.location.href = 'feed.html';
+    } catch (err) {
+      showError('register-error', friendlyError(err.code));
+      setLoading(btn, false);
+    }
+  });
+
+  // ── Firebase error codes → readable messages ─────────────────────────────────
+  function friendlyError(code) {
+    const map = {
+      'auth/invalid-email':           'Please enter a valid email address.',
+      'auth/user-not-found':          'No account found with this email.',
+      'auth/wrong-password':          'Incorrect password. Please try again.',
+      'auth/invalid-credential':      'Incorrect email or password.',
+      'auth/email-already-in-use':    'An account with this email already exists.',
+      'auth/weak-password':           'Password must be at least 6 characters.',
+      'auth/too-many-requests':       'Too many attempts. Please try again later.',
+      'auth/network-request-failed':  'Network error. Check your connection.',
+    };
+    return map[code] ?? 'Something went wrong. Please try again.';
+  }
+</script>
+
+</body>
+</html>

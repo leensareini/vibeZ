@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversation · VibeZ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b7280;
+      --border: #e5e7eb;
+      --nav-bg: #ffffff;
+      --input-bg: #fafafa;
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0a;
+      --card: #1a1a1a;
+      --text: #f5f5f5;
+      --text-secondary: #9ca3af;
+      --border: #2a2a2a;
+      --nav-bg: #111111;
+      --input-bg: #222222;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────────────────── */
+    nav {
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .back-btn:hover { background: var(--input-bg); color: #ff6b6b; transform: translateX(-1px); }
+    .back-btn svg { width: 22px; height: 22px; display: block; }
+
+    .theme-toggle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-left: auto;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .theme-toggle-btn:hover { background: var(--input-bg); color: #ff6b6b; }
+    .theme-toggle-btn svg { width: 20px; height: 20px; display: block; }
+
+    .header-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-username {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ── Layout ─────────────────────────────────────────────────────────────── */
+    .chat-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .state-box { text-align: center; padding: 64px 24px; color: var(--text-secondary); font-size: 0.95rem; }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: #ff6b6b;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Message groups & bubbles ───────────────────────────────────────────── */
+    .msg-group {
+      display: flex;
+      flex-direction: column;
+      margin-top: 14px;
+    }
+    .msg-group.mine { align-items: flex-end; }
+    .msg-group.theirs { align-items: flex-start; }
+
+    .msg-sender {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+
+    .msg-bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 72%;
+      margin-top: 2px;
+      animation: fadeIn 0.18s ease both;
+    }
+    .msg-group.mine .msg-bubble-wrap { align-items: flex-end; }
+    .msg-group.theirs .msg-bubble-wrap { align-items: flex-start; }
+
+    .msg-bubble {
+      padding: 9px 14px;
+      border-radius: 18px;
+      font-size: 0.89rem;
+      line-height: 1.45;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .msg-group.mine .msg-bubble {
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+    .msg-group.theirs .msg-bubble {
+      background: var(--input-bg);
+      color: var(--text);
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg-time {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      padding: 0 4px;
+    }
+
+    /* ── Composer ───────────────────────────────────────────────────────────── */
+    .composer {
+      flex-shrink: 0;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .composer-input {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      font-size: 0.89rem;
+      font-family: inherit;
+      outline: none;
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+    .composer-input::placeholder { color: var(--text-secondary); }
+    .composer-input:focus {
+      background: var(--card);
+      border-color: #ff6b6b;
+      box-shadow: 0 0 0 3px rgba(255,107,107,.1);
+    }
+
+    .send-btn {
+      padding: 10px 22px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .send-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .send-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="chat.html" class="back-btn" title="Back to messages">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <span class="header-avatar" id="header-avatar">?</span>
+  <span class="header-username" id="header-username">Conversation</span>
+  <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle dark mode"></button>
+</nav>
+
+<div class="chat-wrap">
+  <div class="messages-area" id="messages-area">
+    <div class="state-box">
+      <div class="spinner"></div>
+      Loading messages…
+    </div>
+  </div>
+
+  <form class="composer" id="composer">
+    <input class="composer-input" id="composer-input" type="text" placeholder="Message…" maxlength="1000" autocomplete="off" />
+    <button class="send-btn" id="send-btn" type="submit">Send</button>
+  </form>
+</div>
+
+<script type="module">
+  import { requireAuth, getToken } from './auth.js';
+  import { initTheme, wireThemeToggle } from './theme.js';
+
+  initTheme();
+  wireThemeToggle(document.getElementById('theme-toggle-btn'));
+
+  const API_BASE = 'http://127.0.0.1:8000';
+  const POLL_INTERVAL_MS = 3000;
+
+  let conversationId = null;
+  let currentUsername = null;
+  let lastMessageCount = 0;
+  let pollTimer = null;
+
+  async function init() {
+    await requireAuth();
+
+    conversationId = new URLSearchParams(window.location.search).get('id');
+    if (!conversationId) {
+      showError('No conversation specified.');
+      return;
+    }
+
+    try {
+      const meRes = await fetch(`${API_BASE}/api/users/me/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+      if (meRes.ok) currentUsername = (await meRes.json()).username;
+    } catch (_) {}
+
+    await loadHeader();
+    await loadMessages(true);
+    wireComposer();
+
+    pollTimer = setInterval(() => loadMessages(false), POLL_INTERVAL_MS);
+    window.addEventListener('beforeunload', () => clearInterval(pollTimer));
+  }
+
+  function showError(message) {
+    document.getElementById('messages-area').innerHTML = `<div class="state-box">${escHtml(message)}</div>`;
+  }
+
+  /* ───────────────────────── Header ────────────────────────── */
+
+  async function loadHeader() {
+    try {
+      const res = await fetch(`${API_BASE}/api/social/conversations/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+      if (!res.ok) return;
+      const conversations = await res.json();
+      const convo = Array.isArray(conversations)
+        ? conversations.find(c => String(c.id) === String(conversationId))
+        : null;
+      if (convo) {
+        const initial = (convo.other_user ?? '?')[0].toUpperCase();
+        document.getElementById('header-avatar').textContent = initial;
+        document.getElementById('header-username').textContent = convo.other_user ?? 'Unknown';
+      }
+    } catch (_) {}
+  }
+
+  /* ───────────────────────── Messages ──────────────────────── */
+
+  async function loadMessages(scrollToBottom) {
+    const area = document.getElementById('messages-area');
+    try {
+      const res = await fetch(`${API_BASE}/api/social/conversations/${conversationId}/messages/`, {
+        headers: { Authorization: `Bearer ${await getToken()}` }
+      });
+
+      if (!res.ok) {
+        if (lastMessageCount === 0) showError('Failed to load messages.');
+        return;
+      }
+
+      const messages = await res.json();
+      if (!Array.isArray(messages)) return;
+
+      // Avoid needless re-renders / scroll jumps when nothing changed
+      if (messages.length === lastMessageCount && lastMessageCount !== 0) return;
+      lastMessageCount = messages.length;
+
+      if (!messages.length) {
+        area.innerHTML = '<div class="state-box">No messages yet. Say hello!</div>';
+        return;
+      }
+
+      area.innerHTML = renderMessageGroups(messages);
+
+      if (scrollToBottom || isNearBottom(area)) {
+        scrollToEnd(area);
+      }
+
+    } catch (_) {
+      if (lastMessageCount === 0) showError('Failed to load messages.');
+    }
+  }
+
+  function isNearBottom(area) {
+    return area.scrollHeight - area.scrollTop - area.clientHeight < 120;
+  }
+
+  function scrollToEnd(area) {
+    requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; });
+  }
+
+  function renderMessageGroups(messages) {
+    const groups = [];
+    messages.forEach(m => {
+      const last = groups[groups.length - 1];
+      if (last && last.sender === m.sender) {
+        last.items.push(m);
+      } else {
+        groups.push({ sender: m.sender, isMine: m.is_mine, items: [m] });
+      }
+    });
+
+    return groups.map(group => {
+      const sideCls = group.isMine ? 'mine' : 'theirs';
+      const senderLabel = group.isMine ? '' : `<div class="msg-sender">${escHtml(group.sender)}</div>`;
+      const bubbles = group.items.map(m => `
+        <div class="msg-bubble-wrap">
+          <div class="msg-bubble">${escHtml(m.content)}</div>
+          <div class="msg-time">${formatTime(m.created_at)}</div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="msg-group ${sideCls}">
+          ${senderLabel}
+          ${bubbles}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function formatTime(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+
+  /* ───────────────────────── Composer ──────────────────────── */
+
+  function wireComposer() {
+    const form  = document.getElementById('composer');
+    const input = document.getElementById('composer-input');
+    const btn   = document.getElementById('send-btn');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/social/conversations/${conversationId}/messages/`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${await getToken()}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ content: text }),
+        });
+        if (res.ok || res.status === 201) {
+          input.value = '';
+          await loadMessages(true);
+        }
+      } catch (_) {}
+      finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    });
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  init();
+</script>
+
+</body>
+</html>
